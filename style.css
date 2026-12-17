@@ -1,0 +1,474 @@
+:root {
+    --bg: #E4EEE9;
+    --panel: #F8FBF9;
+    --ink: #12302F;
+    --muted: #5A726F;
+    --line: #CBDAD4;
+    --track: #DCE7E2;
+    --water: #2F8FC4;
+    --leaf: #4E9A4A;
+    --warn: #D9962B;
+    --bad: #C8503A;
+    --font-display: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+    --font-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 28px clamp(16px, 4vw, 48px) 56px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height: 1.5;
+}
+
+/* ---------- Header ---------- */
+
+.top {
+    max-width: 1040px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(28px, 5vw, 40px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+}
+
+.sub {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 15px;
+}
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--muted);
+}
+
+.pill[data-state="live"] .dot { background: var(--leaf); }
+.pill[data-state="waiting"] .dot,
+.pill[data-state="stale"] .dot { background: var(--warn); }
+.pill[data-state="offline"] .dot { background: var(--bad); }
+
+/* ---------- Layout ---------- */
+
+.grid {
+    max-width: 1040px;
+    margin: 24px auto 0;
+    display: grid;
+    gap: 16px;
+    grid-template-columns: 1.1fr 1fr 1fr;
+    grid-template-areas:
+        "tank pump pump"
+        "tank temp hum"
+        "ph   ph   bat";
+}
+
+.tank-panel { grid-area: tank; }
+.pump-panel { grid-area: pump; }
+.temp-panel { grid-area: temp; }
+.hum-panel  { grid-area: hum; }
+.ph-panel   { grid-area: ph; }
+.bat-panel  { grid-area: bat; }
+
+@media (max-width: 760px) {
+    .grid {
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas:
+            "tank tank"
+            "pump pump"
+            "temp hum"
+            "ph   ph"
+            "bat  bat";
+    }
+}
+
+@media (max-width: 440px) {
+    .grid {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "tank" "pump" "temp" "hum" "ph" "bat";
+    }
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 20px 22px;
+}
+
+h2 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.num {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 56px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+}
+
+.num small {
+    margin-left: 4px;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: 0;
+}
+
+/* ---------- Water tank ---------- */
+
+.tank-wrap {
+    position: relative;
+    height: 300px;
+    margin-top: 18px;
+}
+
+.tank {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 140px;
+    overflow: hidden;
+    border: 2px solid var(--ink);
+    border-radius: 16px 16px 24px 24px;
+    background: #EAF3F7;
+}
+
+.water {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 0;
+    color: var(--water);
+    background: currentColor;
+    transition: height 0.9s ease, color 0.4s ease;
+}
+
+.tank[data-level="low"] .water {
+    color: var(--warn);
+}
+
+.wave {
+    position: absolute;
+    left: 0;
+    top: -19px;
+    width: 200%;
+    height: 20px;
+    animation: drift 5s linear infinite;
+}
+
+.water.empty .wave {
+    display: none;
+}
+
+@keyframes drift {
+    to { transform: translateX(-50%); }
+}
+
+.mark {
+    position: absolute;
+    left: 0;
+    width: 148px;
+    height: 0;
+    border-top: 1.5px dashed var(--ink);
+}
+
+.mark span {
+    position: absolute;
+    left: 160px;
+    top: -11px;
+    width: max-content;
+    max-width: 150px;
+    font-size: 13px;
+    line-height: 1.2;
+    color: var(--muted);
+}
+
+/* ---------- Pump ---------- */
+
+.pump-panel {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.pump-text {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.hint {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: var(--muted);
+    max-width: 30ch;
+}
+
+.switch {
+    flex: none;
+    position: relative;
+    width: 96px;
+    height: 52px;
+    border: 0;
+    border-radius: 999px;
+    background: #B4C6BF;
+    cursor: pointer;
+    transition: background-color 0.25s;
+}
+
+.knob {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.25s;
+}
+
+.switch[aria-checked="true"] {
+    background: var(--leaf);
+}
+
+.switch[aria-checked="true"] .knob {
+    transform: translateX(44px);
+}
+
+.switch:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+}
+
+/* ---------- Temperature ---------- */
+
+.bar {
+    position: relative;
+    height: 8px;
+    margin: 26px 0 8px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #6BB7DE, #8DC584, #E5B04A, #D6644A);
+}
+
+.bar i,
+.scale i {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--panel);
+    border: 3px solid var(--ink);
+    transform: translate(-50%, -50%);
+    transition: left 0.6s ease;
+}
+
+.range {
+    display: flex;
+    justify-content: space-between;
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+/* ---------- Humidity ring ---------- */
+
+.ring {
+    position: relative;
+    width: 150px;
+    height: 150px;
+    margin: 6px auto 0;
+}
+
+.ring svg {
+    width: 100%;
+    height: 100%;
+}
+
+.ring circle {
+    fill: none;
+    stroke-width: 9;
+}
+
+.ring .track {
+    stroke: var(--track);
+}
+
+.ring .arc {
+    stroke: var(--water);
+    stroke-linecap: round;
+    stroke-dasharray: 263.9;
+    stroke-dashoffset: 263.9;
+    transition: stroke-dashoffset 0.7s ease;
+}
+
+.ring .num {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 38px;
+}
+
+.ring .num small {
+    font-size: 16px;
+    margin-left: 2px;
+}
+
+/* ---------- pH ---------- */
+
+.ph-head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+}
+
+.ph-head h2 {
+    margin: 0;
+}
+
+.note {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.note[data-state="good"] { color: var(--leaf); }
+.note[data-state="bad"]  { color: var(--bad); }
+
+.scale {
+    position: relative;
+    height: 14px;
+    margin: 28px 0 8px;
+    border-radius: 999px;
+    background: linear-gradient(90deg,
+        #D9473F 0%, #E9902F 20%, #E8D14A 35%, #6DBB5B 50%,
+        #3FA7A0 62%, #3A7CC4 80%, #6A4FB3 100%);
+}
+
+.ideal {
+    position: absolute;
+    left: 39.29%;
+    width: 7.14%;
+    top: -7px;
+    bottom: -7px;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+}
+
+.ticks {
+    position: relative;
+    height: 20px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.ticks span {
+    position: absolute;
+    top: 0;
+    white-space: nowrap;
+}
+
+.t0 { left: 0; }
+.t14 { right: 0; }
+.tideal {
+        left: 42.86%;
+        transform: translateX(-50%);
+        color: var(--ink);
+        font-weight: 500; }
+
+@media (max-width: 440px) {
+    .t0, .t14 { display: none; }
+}
+
+/* ---------- Battery ---------- */
+
+.battery {
+    position: relative;
+    width: 120px;
+    height: 54px;
+    margin: 14px 0 16px;
+    border: 3px solid var(--ink);
+    border-radius: 10px;
+}
+
+.battery::after {
+    content: "";
+    position: absolute;
+    right: -11px;
+    top: 14px;
+    width: 6px;
+    height: 18px;
+    border-radius: 0 4px 4px 0;
+    background: var(--ink);
+}
+
+.batt-in {
+    position: absolute;
+    inset: 4px;
+}
+
+.batt-in i {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: 5px;
+    background: var(--leaf);
+    transition: width 0.6s ease, background-color 0.3s;
+}
+
+.battery[data-level="mid"] .batt-in i { background: var(--warn); }
+.battery[data-level="low"] .batt-in i { background: var(--bad); }
+
+/* ---------- Motion preferences ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .wave { animation: none; }
+    .water, .knob, .switch, .bar i, .scale i, .ring .arc, .batt-in i {
+        transition: none;
+    }
+}

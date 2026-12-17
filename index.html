@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hydroponic Dashboard</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+</head>
+
+<body>
+
+    <header class="top">
+        <div>
+            <h1>Hydroponic Dashboard</h1>
+            <p class="sub" id="updated">Waiting for the first reading</p>
+        </div>
+        <div class="pill" id="status" data-state="connecting">
+            <span class="dot"></span>
+            <span id="statusText">Connecting</span>
+        </div>
+    </header>
+
+    <main class="grid">
+
+        <!-- Water tank: the main visual -->
+        <section class="panel tank-panel">
+            <h2>Water level</h2>
+            <p class="num"><span id="water">--</span><small>%</small></p>
+
+            <div class="tank-wrap">
+                <div class="tank" id="tank" data-level="ok" role="img" aria-label="Water tank, no reading yet">
+                    <div class="water empty" id="waterFill">
+                        <svg class="wave" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M0 20 C 100 0, 200 0, 300 20 S 500 40, 600 20 S 800 0, 900 20 S 1100 40, 1200 20 V40 H0 Z" fill="currentColor" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="mark" id="markLow"><span></span></div>
+                <div class="mark" id="markOk"><span></span></div>
+            </div>
+        </section>
+
+        <!-- Pump -->
+        <section class="panel pump-panel" id="pumpPanel">
+            <div>
+                <h2>Pump</h2>
+                <p class="pump-text" id="pumpText">Off</p>
+                <p class="hint" id="pumpHint"></p>
+            </div>
+            <button id="pumpBtn" class="switch" role="switch" aria-checked="false" aria-label="Pump">
+                <span class="knob"></span>
+            </button>
+        </section>
+
+        <!-- Temperature -->
+        <section class="panel temp-panel">
+            <h2>Temperature</h2>
+            <p class="num"><span id="temp">--</span><small>°C</small></p>
+            <div class="bar"><i id="tempMarker"></i></div>
+            <p class="range"><span>0</span><span>50</span></p>
+        </section>
+
+        <!-- Humidity -->
+        <section class="panel hum-panel">
+            <h2>Humidity</h2>
+            <div class="ring">
+                <svg viewBox="0 0 100 100" aria-hidden="true">
+                    <circle class="track" cx="50" cy="50" r="42" />
+                    <circle class="arc" id="humArc" cx="50" cy="50" r="42" transform="rotate(-90 50 50)" />
+                </svg>
+                <p class="num"><span id="humidity">--</span><small>%</small></p>
+            </div>
+        </section>
+
+        <!-- pH -->
+        <section class="panel ph-panel">
+            <div class="ph-head">
+                <h2>pH</h2>
+                <p class="num"><span id="ph">--</span></p>
+                <p class="note" id="phNote">No reading yet</p>
+            </div>
+            <div class="scale">
+                <div class="ideal" title="Ideal range for most hydroponic crops: 5.5 to 6.5"></div>
+                <i id="phMarker"></i>
+            </div>
+            <div class="ticks">
+                <span class="t0">0 acidic</span>
+                <span class="tideal">Ideal 6.5 to 7.5</span>
+                <span class="t14">14 alkaline</span>
+            </div>
+        </section>
+
+        <!-- Battery -->
+        <section class="panel bat-panel">
+            <h2>Battery</h2>
+            <div class="battery" id="batteryIcon" data-level="ok">
+                <div class="batt-in"><i id="batFill"></i></div>
+            </div>
+            <p class="num"><span id="battery">--</span><small>%</small></p>
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
