@@ -43,7 +43,24 @@ el.pumpHint.textContent = "Starts on its own when water drops below " + WATER_LO
 
 let lastUpdate = null;
 let pumpOn = false;
+let pumpMode = null;
 
+const modeSelect = document.getElementById("pumpMode");
+
+function showMode(mode) {
+    if (mode !== "AUTO" && mode !== "MANUAL") return;
+
+    pumpMode = mode;
+    modeSelect.value = mode;
+    modeSelect.disabled = false;
+
+    el.pumpBtn.disabled = mode !== "MANUAL";
+
+    el.pumpHint.textContent =
+        mode === "AUTO"
+        ? "AUTO: Pump starts below 40% and stops at 80%."
+        : "MANUAL: You control the Pump.";
+}
 function setStatus(state, text) {
     el.status.dataset.state = state;
     el.statusText.textContent = text;
@@ -145,31 +162,66 @@ client.on("connect", () => {
         PREFIX + "/ph",
         PREFIX + "/battery",
         PREFIX + "/water",
-        PREFIX + "/pump_state"
+        PREFIX + "/pump_state",
+        PREFIX + "/mode_state"
     ]);
 });
 
 client.on("reconnect", () => setStatus("connecting", "Reconnecting"));
 client.on("offline", () => setStatus("offline", "Disconnected"));
 client.on("error", (e) => setStatus("offline", "Error: " + e.message));
-
 client.on("message", (topic, message) => {
-    const key = topic.slice(PREFIX.length + 1);
-    const value = message.toString();
 
-    if (key === "pump_state") {
-        showPump(value === "ON");
+    console.log("MQTT:", topic, message.toString());
+
+    const key = topic.slice(PREFIX.length + 1);
+    const value = message.toString().trim();
+
+    // AUTO / MANUAL
+    if (key === "mode_state") {
+        showMode(value);
         return;
     }
 
+    // PUMP STATE
+    if (key === "pump_state") {
+        if (value === "ON" || value === "OFF") {
+            showPump(value === "ON");
+        }
+        return;
+    }
+
+    // SENSORS
     const handler = numeric[key];
-    const n = parseFloat(value);
-    if (!handler || Number.isNaN(n)) return;
+    const n = Number(value);
+
+    if (!handler || !value || !Number.isFinite(n)) {
+        return;
+    }
 
     handler(n);
     markFresh();
 });
 
 el.pumpBtn.addEventListener("click", () => {
-    client.publish(PREFIX + "/pump", pumpOn ? "OFF" : "ON");
+
+    if (!client.connected || pumpMode !== "MANUAL") {
+        return;
+    }
+
+    client.publish(
+        PREFIX + "/pump",
+        pumpOn ? "OFF" : "ON"
+    );
+});
+modeSelect.addEventListener("change", () => {
+    if (!client.connected) {
+        modeSelect.value = pumpMode || "AUTO";
+        return;
+    }
+
+    client.publish(
+        PREFIX + "/pump_mode",
+        modeSelect.value
+    );
 });

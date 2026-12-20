@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hydroponic IoT: 4-week plan</title>
+<meta name="claude:search" content="A 4-week project plan for a hydroponic IoT prototype built on ESP32 with LoRa, battery power and a Grafana dashboard. It shows a Gantt chart of 20 working days and a checklist you can tick off, with progress saved in your browser. Also known as a capstone project tracker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#f2f7f3;--card:#fff;--ink:#12302b;--mute:#5b7670;--line:#d5e3dc;--g1:#4e9b4a;--g2:#2a7fa8;--g3:#7a6bb5;--g4:#c58a1b;--water:#2a7fa8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1d1b;--card:#162826;--ink:#e3f0ea;--mute:#93b0a8;--line:#27403c;--g1:#76c06f;--g2:#5db3dd;--g3:#a595e0;--g4:#e4ae48;--water:#5db3dd}}
+:root[data-theme="dark"]{--bg:#0f1d1b;--card:#162826;--ink:#e3f0ea;--mute:#93b0a8;--line:#27403c;--g1:#76c06f;--g2:#5db3dd;--g3:#a595e0;--g4:#e4ae48;--water:#5db3dd}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*:before,*:after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.15;margin:0 0 6px}
+h2{font-size:1.2rem;margin:32px 0 10px}
+.sub{color:var(--mute);margin:0 0 18px;max-width:60ch}
+.tank{position:relative;height:46px;border:2px solid var(--ink);border-radius:6px 6px 14px 14px;overflow:hidden;background:var(--card)}
+.tank i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--water);opacity:.85;transition:width .4s}
+.tank b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.05rem;mix-blend-mode:normal;color:var(--ink);text-shadow:0 0 6px var(--card),0 0 6px var(--card)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:14px 0 0;font-size:.9rem;color:var(--mute)}
+.legend span:before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.gwrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.g{min-width:760px}
+.r{display:grid;grid-template-columns:200px repeat(20,minmax(24px,1fr));align-items:center;border-bottom:1px solid var(--line);min-height:34px}
+.r:last-child{border-bottom:0}
+.r .n{grid-column:1;grid-row:1;padding:0 10px;font-size:.88rem}
+.r .c{grid-row:1;height:100%;min-height:34px}
+.r .c.w{border-left:1px solid var(--line)}
+.r .bar{grid-row:1;height:18px;border-radius:5px;background:var(--c);margin:0 2px;transition:opacity .3s}
+.r .bar.done{opacity:.4}
+.h{font-weight:600;font-size:.82rem;color:var(--mute);background:var(--bg)}
+.h .wk{grid-row:1;text-align:center;border-left:1px solid var(--line);padding:4px 0}
+.h2 .d{grid-row:1;text-align:center;font-size:.72rem;padding:3px 0;border-left:1px solid var(--line)}
+.wkh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--c);padding-bottom:4px;margin:30px 0 10px}
+.wkh h2{margin:0}
+.wkh span{color:var(--mute);font-size:.9rem}
+.day{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:8px;padding:10px 14px;margin:0 0 10px}
+.day h3{margin:0 0 4px;font-size:1rem}
+.day h3 small{color:var(--mute);font-weight:400;margin-left:6px}
+.t{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.t input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--c);flex:none}
+.t.on span{text-decoration:line-through;color:var(--mute)}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer;margin-top:24px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--g2);outline-offset:2px}
+.note{color:var(--mute);font-size:.88rem;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Hydroponic IoT prototype: 4-week plan</h1>
+<p class="sub">ESP32 sensor node, LoRa link, battery power and a Grafana dashboard. Twenty working days, Monday to Friday, with the weekend kept as buffer.</p>
+<div class="tank" role="progressbar" aria-label="Overall progress" aria-valuemin="0" aria-valuemax="100"><i id="fill"></i><b id="pct">0% done</b></div>
+<div class="legend">
+<span style="--c:var(--g1)">Week 1: Sensors</span><span style="--c:var(--g2)">Week 2: Calibration and LoRa</span><span style="--c:var(--g3)">Week 3: Gateway and dashboard</span><span style="--c:var(--g4)">Week 4: Integration and delivery</span>
+</div>
+<h2>Gantt chart</h2>
+<div class="gwrap"><div class="g" id="gantt"></div></div>
+<div id="lists"></div>
+<button id="reset" type="button">Reset all ticks</button>
+<p class="note">Ticks are saved in this browser on this device only.</p>
+</main>
+<script>
+var D=[
+["Plan and parts",["Finalize the sensor list and architecture","Order or collect parts (2 ESP32 LoRa boards, sensors, ADS1115, 18650 + charger, pump or relay)","Set up the GitHub repo"]],
+["ESP32 setup",["Install the toolchain (Arduino IDE or PlatformIO)","Test the board, Wi-Fi and serial output"]],
+["Temperature sensors",["Wire and read the DS18B20 (water temperature)","Wire and read the SHT31 or DHT22 (air)"]],
+["pH probe",["Connect the ADS1115","Log raw pH values"]],
+["EC and water level",["Read the EC/TDS probe","Read the water level sensor","Check pH and EC interference","Write the week summary"]],
+["pH calibration",["Calibrate with pH 4 and pH 7 buffers","Save the calibration constants"]],
+["EC calibration",["Calibrate with a reference solution","Average several samples per reading"]],
+["Unified firmware",["Combine all sensors in one firmware","Check the loop gives stable readings"]],
+["LoRa link",["Set up the link between two ESP32 boards","Send a test packet"]],
+["Packet format and range",["Define the packet (node ID, temp, pH, EC, level, battery)","Test range indoors and outdoors"]],
+["Gateway",["Gateway firmware receives LoRa packets","Publish to MQTT over Wi-Fi"]],
+["Backend",["Install Mosquitto, Node-RED and InfluxDB","Build the Node-RED flow that stores readings"]],
+["Grafana dashboard",["Build gauges and history graphs","Add last seen and battery level"]],
+["Alerts",["Alerts for pH out of range, low water and low battery","Optional: pump control"]],
+["Battery and deep sleep",["Measure the battery voltage","Add deep sleep on the node","Measure real consumption"]],
+["Enclosure",["Waterproof enclosure","Final wiring","Mount on the hydroponic system"]],
+["Start the long test",["Start a continuous test (24 hours or more)","Monitor data loss and sensor drift"]],
+["Fixes",["Fix the issues found in the test","Re-calibrate if needed","Estimate battery life"]],
+["Report",["Write the report (architecture, wiring, results, limits, improvements)","Prepare screenshots and data"]],
+["Demo",["Prepare the demo and slides","Rehearse the presentation"]]
+];
+var DN=["Mon","Tue","Wed","Thu","Fri"];
+var G=[["Plan, parts, repo",0,0],["ESP32 setup",1,1],["Temperature sensors",2,2],["pH probe",3,3],["EC and level sensors",4,4],["pH and EC calibration",5,6],["Unified firmware",7,7],["LoRa node link",8,8],["Packet format, range",9,9],["Gateway to MQTT",10,10],["Node-RED, InfluxDB",11,11],["Grafana dashboard",12,12],["Alerts, optional pump",13,13],["Battery, deep sleep",14,14],["Enclosure, mounting",15,15],["Continuous test",16,17],["Fixes, re-calibration",17,17],["Report",18,18],["Demo and slides",19,19]];
+var COL=["var(--g1)","var(--g2)","var(--g3)","var(--g4)"];
+var st={};
+try{st=JSON.parse(localStorage.getItem("hydro-plan")||"{}")}catch(e){st={}}
+function save(){try{localStorage.setItem("hydro-plan",JSON.stringify(st))}catch(e){}}
+function dayDone(d){return D[d][1].every(function(_,t){return st[d+"-"+t]})}
+function gantt(){
+var h='<div class="r h">';
+for(var w=0;w<4;w++)h+='<div class="wk" style="grid-column:'+(2+w*5)+'/span 5">Week '+(w+1)+'</div>';
+h+='</div><div class="r h h2">';
+for(var i=0;i<20;i++)h+='<div class="d" style="grid-column:'+(i+2)+'">'+(i+1)+'</div>';
+h+='</div>';
+G.forEach(function(g){
+var ok=true;for(var d=g[1];d<=g[2];d++)if(!dayDone(d))ok=false;
+h+='<div class="r" style="--c:'+COL[Math.floor(g[1]/5)]+'"><div class="n">'+g[0]+'</div>';
+for(var i=0;i<20;i++)h+='<div class="c'+(i%5==0?' w':'')+'" style="grid-column:'+(i+2)+'"></div>';
+h+='<div class="bar'+(ok?' done':'')+'" style="grid-column:'+(g[1]+2)+'/'+(g[2]+3)+'"></div></div>';
+});
+document.getElementById("gantt").innerHTML=h;
+}
+function lists(){
+var h="";
+for(var w=0;w<4;w++){
+h+='<div style="--c:'+COL[w]+'"><div class="wkh"><h2>Week '+(w+1)+'</h2><span id="wc'+w+'"></span></div>';
+for(var k=0;k<5;k++){
+var d=w*5+k;
+h+='<div class="day" style="--c:'+COL[w]+'"><h3>Day '+(d+1)+'<small>'+DN[k]+' · '+D[d][0]+'</small></h3>';
+D[d][1].forEach(function(t,i){
+var key=d+"-"+i;
+h+='<label class="t'+(st[key]?' on':'')+'"><input type="checkbox" data-k="'+key+'"'+(st[key]?' checked':'')+'><span>'+t+'</span></label>';
+});
+h+='</div>';
+}
+h+='</div>';
+}
+document.getElementById("lists").innerHTML=h;
+}
+function stats(){
+var tot=0,done=0;
+for(var w=0;w<4;w++){
+var t=0,n=0;
+for(var k=0;k<5;k++){var d=w*5+k;D[d][1].forEach(function(_,i){t++;if(st[d+"-"+i])n++})}
+tot+=t;done+=n;
+document.getElementById("wc"+w).textContent=n+" of "+t+" tasks";
+}
+var p=Math.round(done/tot*100);
+document.getElementById("fill").style.width=p+"%";
+document.getElementById("pct").textContent=p+"% done ("+done+" of "+tot+" tasks)";
+document.querySelector(".tank").setAttribute("aria-valuenow",p);
+}
+document.addEventListener("change",function(e){
+var k=e.target.getAttribute&&e.target.getAttribute("data-k");
+if(!k)return;
+if(e.target.checked)st[k]=1;else delete st[k];
+e.target.parentNode.className="t"+(e.target.checked?" on":"");
+save();gantt();stats();
+});
+var armed=false,btn=document.getElementById("reset");
+btn.addEventListener("click",function(){
+if(!armed){armed=true;btn.textContent="Click again to reset all ticks";setTimeout(function(){armed=false;btn.textContent="Reset all ticks"},4000);return}
+st={};save();armed=false;btn.textContent="Reset all ticks";lists();gantt();stats();
+});
+lists();gantt();stats();
+</script>
+</body>
+</html>
