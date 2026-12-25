@@ -13,6 +13,15 @@
       "attrs": { "env": "micropython-20260406-v1.28.0" }
     },
     {
+      "type": "wokwi-ds18b20",
+      "id": "ds1",
+      "top": 350,
+      "left": 450,
+      "attrs": {
+        "temperature": "24"
+      }
+    },
+    {
       "type": "wokwi-dht22",
       "id": "dht1",
       "top": 29.1,
@@ -36,9 +45,13 @@
       "rotate": 180,
       "attrs": {}
     },
-    { "type": "wokwi-relay-module", "id": "relay1", "top": -124.6, "left": 192, "attrs": {} }
+    { "type": "wokwi-relay-module", "id": "relay1", "top": -124.6, "left": 192, "attrs": {} },
+    { "type": "wokwi-potentiometer", "id": "pot4", "top": 290.1, "left": 540, "rotate": 180, "attrs": {} }
   ],
   "connections": [
+    ["ds1:VCC", "esp:3V3", "red", []],
+    ["ds1:GND", "esp:GND.1", "black", []],
+    ["ds1:DQ", "esp:18", "green", []],
     [ "esp:TX", "$serialMonitor:RX", "", [] ],
     [ "esp:RX", "$serialMonitor:TX", "", [] ],
     [ "dht1:VCC", "bb1:tp.25", "red", [ "v0", "h-86.4", "v-86.4" ] ],
@@ -95,7 +108,10 @@
     [ "pot3:SIG", "esp:32", "blue", [ "v-76.8", "h-47.6", "v-144", "h67.2" ] ],
     [ "relay1:IN", "bb1:10t.a", "green", [ "h0" ] ],
     [ "relay1:GND", "bb1:bn.13", "black", [ "h-259.2", "v498.8", "h297.6" ] ],
-    [ "relay1:VCC", "bb1:1t.a", "cyan", [ "h0" ] ]
+    [ "relay1:VCC", "bb1:1t.a", "cyan", [ "h0" ] ],
+    [ "pot4:SIG", "esp:33", "purple", [ "v0" ] ],
+    [ "pot4:VCC", "esp:3V3", "red", [ "v0" ] ],
+    [ "pot4:GND", "esp:GND.1", "black", [ "v0" ] ]
   ],
   "dependencies": {}
 }

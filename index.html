@@ -27,6 +27,8 @@
         </div>
     </header>
 
+    <section class="alerts" id="alerts" aria-live="polite" hidden></section>
+
     <main class="grid">
 
         <!-- Water tank: the main visual -->
@@ -71,7 +73,12 @@
             <div class="bar"><i id="tempMarker"></i></div>
             <p class="range"><span>0</span><span>50</span></p>
         </section>
-
+        <section class="panel">
+            <h2>Water Temperature</h2>
+            <p class="reading">
+                <span id="waterTemp">--</span> °C
+             </p>
+        </section>
         <!-- Humidity -->
         <section class="panel hum-panel">
             <h2>Humidity</h2>
@@ -97,7 +104,7 @@
             </div>
             <div class="ticks">
                 <span class="t0">0 acidic</span>
-                <span class="tideal">Ideal 6.5 to 7.5</span>
+                <span class="tideal">Ideal 5.5 to 6.5</span>
                 <span class="t14">14 alkaline</span>
             </div>
         </section>
@@ -109,6 +116,62 @@
                 <div class="batt-in"><i id="batFill"></i></div>
             </div>
             <p class="num"><span id="battery">--</span><small>%</small></p>
+        </section>
+
+        <!-- Nutrients: EC and TDS -->
+        <section class="panel ec-panel">
+            <div class="ph-head">
+                <h2>Nutrients (EC)</h2>
+                <p class="num"><span id="ec">--</span><small>mS/cm</small></p>
+                <p class="num tds"><span id="tds">--</span><small>ppm TDS</small></p>
+                <p class="note" id="ecNote">No reading yet</p>
+            </div>
+            <div class="ec-scale">
+                <div class="ec-ideal" title="Typical range for leafy crops: 1.2 to 2.4 mS/cm"></div>
+                <i id="ecMarker"></i>
+            </div>
+            <div class="ticks">
+                <span class="t0">0</span>
+                <span class="tideal">Typical 1.2 to 2.4</span>
+                <span class="t14">5 mS/cm</span>
+            </div>
+        </section>
+
+        <!-- History -->
+        <section class="panel chart-panel">
+            <div class="chart-head">
+                <h2>History</h2>
+                <select id="chartMetric" aria-label="Metric">
+                    <option value="ph">pH</option>
+                    <option value="ec">EC</option>
+                    <option value="temp">Temperature</option>
+                    <option value="humidity">Humidity</option>
+                    <option value="water">Water level</option>
+                    <option value="battery">Battery</option>
+                </select>
+                <select id="chartRange" aria-label="Time range">
+                    <option value="1">Last hour</option>
+                    <option value="6">Last 6 hours</option>
+                    <option value="24" selected>Last 24 hours</option>
+                </select>
+                <button id="csvBtn" class="btn" type="button">Download CSV</button>
+                <button id="clearBtn" class="btn" type="button">Clear history</button>
+            </div>
+            <svg id="chart" viewBox="0 0 600 220" role="img" aria-label="History chart"></svg>
+            <p class="hint" id="chartNote"></p>
+        </section>
+
+        <!-- Calibration -->
+        <section class="panel cal-panel">
+            <h2>Calibration</h2>
+            <p class="pump-text cal-state" id="calState">Not calibrated yet</p>
+            <div class="cal-btns">
+                <button class="btn" type="button" data-cal="PH4">pH 4 buffer</button>
+                <button class="btn" type="button" data-cal="PH7">pH 7 buffer</button>
+                <button class="btn" type="button" data-cal="EC">EC 1.413 solution</button>
+                <button class="btn" type="button" data-cal="RESET">Reset</button>
+            </div>
+            <p class="hint">Put the probe in the solution, wait until the reading is stable, then press the matching button.</p>
         </section>
 
     </main>

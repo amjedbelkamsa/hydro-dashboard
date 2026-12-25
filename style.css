@@ -472,3 +472,142 @@ h2 {
         transition: none;
     }
 }
+
+
+/* ====================================================================
+   Added: alerts, EC, history chart, calibration
+   ==================================================================== */
+
+.alerts {
+    max-width: 1040px;
+    margin: 20px auto 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.alerts[hidden] {
+    display: none;
+}
+
+.alert {
+    padding: 12px 18px;
+    border: 1px solid var(--warn);
+    border-radius: 14px;
+    background: #FFF3DC;
+    font-weight: 500;
+}
+
+.alert[data-level="bad"] {
+    border-color: var(--bad);
+    background: #FBE4DE;
+}
+
+/* The new panels sit below the original grid, full width */
+.ec-panel,
+.chart-panel,
+.cal-panel {
+    grid-column: 1 / -1;
+}
+
+/* Nutrients (EC / TDS) */
+
+.ph-head .num.tds { font-size: 32px; }
+.ph-head .num.tds small { font-size: 16px; }
+
+.ec-scale {
+    position: relative;
+    height: 14px;
+    margin: 28px 0 8px;
+    border-radius: 999px;
+    background: var(--track);
+}
+
+.ec-scale i {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--panel);
+    border: 3px solid var(--ink);
+    transform: translate(-50%, -50%);
+    transition: left 0.6s ease;
+}
+
+.ec-ideal {
+    position: absolute;
+    left: 24%;
+    width: 24%;
+    top: -7px;
+    bottom: -7px;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    background: rgba(78, 154, 74, 0.3);
+}
+
+.ec-panel .tideal { left: 36%; }
+
+/* History chart */
+
+.chart-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.chart-head h2 {
+    flex: 1 1 100px;
+    margin: 0;
+}
+
+.chart-head select,
+.btn {
+    font: inherit;
+    font-size: 14px;
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+    color: var(--ink);
+}
+
+.btn { cursor: pointer; }
+.btn:hover { border-color: var(--ink); }
+
+.chart-head select:focus-visible,
+.btn:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+}
+
+#chart {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.c-grid { stroke: var(--line); stroke-width: 1; }
+.c-band { fill: rgba(78, 154, 74, 0.18); }
+.c-line { fill: none; stroke: var(--water); stroke-width: 2.5; stroke-linejoin: round; }
+.c-label { fill: var(--muted); font-size: 11px; }
+
+/* Calibration */
+
+.cal-state { font-size: 22px; }
+
+.cal-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 14px 0 10px;
+}
+
+.cal-panel .hint { max-width: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .ec-scale i { transition: none; }
+}
