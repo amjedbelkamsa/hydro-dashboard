@@ -21,9 +21,12 @@
             <h1>Hydroponic Dashboard</h1>
             <p class="sub" id="updated">Waiting for the first reading</p>
         </div>
-        <div class="pill" id="status" data-state="connecting">
-            <span class="dot"></span>
-            <span id="statusText">Connecting</span>
+        <div class="top-actions">
+            <button id="themeBtn" class="icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+            <div class="pill" id="status" data-state="connecting">
+                <span class="dot"></span>
+                <span id="statusText">Connecting</span>
+            </div>
         </div>
     </header>
 
@@ -51,33 +54,40 @@
 
         <!-- Pump -->
         <section class="panel pump-panel" id="pumpPanel">
-            <div>
-                <h2>Pump</h2>
-                <label for="pumpMode">Pump Mode</label>
-                <select id="pumpMode" disabled>
-                    <option value="AUTO">🤖 AUTO</option>
-                    <option value="MANUAL">👆 MANUAL</option>
-                </select>
+            <div class="pump-info">
+                <div class="pump-head">
+                    <h2>Pump</h2>
+                    <select id="pumpMode" class="mode-select" aria-label="Pump Mode" disabled>
+                        <option value="AUTO">AUTO</option>
+                        <option value="MANUAL">MANUAL</option>
+                    </select>
+                </div>
                 <p class="pump-text" id="pumpText">Off</p>
                 <p class="hint" id="pumpHint"></p>
             </div>
-            <button id="pumpBtn" class="switch" role="switch" aria-checked="false" aria-label="Pump">
+            <button id="pumpBtn" class="switch" role="switch" aria-checked="false" aria-label="Pump" disabled>
                 <span class="knob"></span>
             </button>
         </section>
 
-        <!-- Temperature -->
+        <!-- Air Temperature -->
         <section class="panel temp-panel">
-            <h2>Temperature</h2>
+            <h2>Air Temperature</h2>
             <p class="num"><span id="temp">--</span><small>°C</small></p>
             <div class="bar"><i id="tempMarker"></i></div>
-            <p class="range"><span>0</span><span>50</span></p>
+            <p class="range"><span>0 °C</span><span>50 °C</span></p>
         </section>
-        <section class="panel">
+
+        <!-- Water Temperature -->
+        <section class="panel wtemp-panel">
             <h2>Water Temperature</h2>
-            <p class="reading">
-                <span id="waterTemp">--</span> °C
-             </p>
+            <p class="num"><span id="waterTemp">--</span><small>°C</small></p>
+            <div class="bar wtemp-bar">
+                <div class="bar-ideal" title="Ideal root-zone water temperature: 18 to 24 °C"></div>
+                <i id="waterTempMarker"></i>
+            </div>
+            <p class="range"><span>0 °C</span><span class="range-ideal">Ideal 18–24 °C</span><span>40 °C</span></p>
+            <p class="note" id="waterTempNote">No reading yet</p>
         </section>
         <!-- Humidity -->
         <section class="panel hum-panel">
@@ -99,7 +109,7 @@
                 <p class="note" id="phNote">No reading yet</p>
             </div>
             <div class="scale">
-                <div class="ideal" title="Ideal range for most hydroponic crops: 6 to 7.5"></div>
+                <div class="ideal" title="Ideal range for most hydroponic crops: 5.5 to 6.5"></div>
                 <i id="phMarker"></i>
             </div>
             <div class="ticks">
@@ -116,6 +126,7 @@
                 <div class="batt-in"><i id="batFill"></i></div>
             </div>
             <p class="num"><span id="battery">--</span><small>%</small></p>
+            <p class="note" id="batteryV">-- V (18650)</p>
         </section>
 
         <!-- Nutrients: EC and TDS -->
@@ -144,7 +155,8 @@
                 <select id="chartMetric" aria-label="Metric">
                     <option value="ph">pH</option>
                     <option value="ec">EC</option>
-                    <option value="temp">Temperature</option>
+                    <option value="temp">Air Temperature</option>
+                    <option value="water_temp">Water Temperature</option>
                     <option value="humidity">Humidity</option>
                     <option value="water">Water level</option>
                     <option value="battery">Battery</option>

@@ -21,6 +21,7 @@ const el = {
     phNote: $("phNote"),
     phMarker: $("phMarker"),
     battery: $("battery"),
+    batteryV: $("batteryV"),
     batFill: $("batFill"),
     batteryIcon: $("batteryIcon"),
     water: $("water"),
@@ -29,8 +30,34 @@ const el = {
     pumpBtn: $("pumpBtn"),
     pumpText: $("pumpText"),
     waterTemp: $("waterTemp"),
-    pumpHint: $("pumpHint")
+    waterTempMarker: $("waterTempMarker"),
+    waterTempNote: $("waterTempNote"),
+    pumpHint: $("pumpHint"),
+    themeBtn: $("themeBtn")
 };
+
+// ---------- Theme toggle ----------
+
+const THEME_KEY = "hydro_theme";
+
+function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    el.themeBtn.textContent = theme === "dark" ? "☀️" : "🌙";
+    el.themeBtn.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+}
+
+(function initTheme() {
+    let saved = null;
+    try { saved = localStorage.getItem(THEME_KEY); } catch (e) { saved = null; }
+    const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    applyTheme(saved === "dark" || saved === "light" ? saved : (prefersDark ? "dark" : "light"));
+})();
+
+el.themeBtn.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    applyTheme(next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* ignore */ }
+});
 
 // ---------- Static labels ----------
 
@@ -43,6 +70,7 @@ el.pumpHint.textContent = "Starts on its own when water drops below " + WATER_LO
 // ---------- Status ----------
 
 let lastUpdate = null;
+let activeNodeId = null;
 let pumpOn = false;
 let pumpMode = null;
 
@@ -80,7 +108,8 @@ setInterval(() => {
     }
 
     const age = Math.round((Date.now() - lastUpdate) / 1000);
-    el.updated.textContent = "Updated " + age + " s ago";
+    const nodeSuffix = activeNodeId ? " · LoRa node: " + activeNodeId : "";
+    el.updated.textContent = "Updated " + age + " s ago" + nodeSuffix;
 
     if (age > STALE_AFTER_S) {
         setStatus("stale", "No data from the ESP32");
@@ -124,6 +153,11 @@ function showBattery(n) {
     el.batteryIcon.dataset.level = v < 20 ? "low" : v < 50 ? "mid" : "ok";
 }
 
+function showBatteryV(v) {
+    el.batteryV.textContent = v.toFixed(2) + " V (18650)";
+    el.batteryV.dataset.state = v < 3.4 ? "bad" : "good";
+}
+
 function showWater(n) {
     const v = clamp(n, 0, 100);
     el.water.textContent = Math.round(v);
@@ -140,12 +174,25 @@ function showPump(on) {
 }
 function showWaterTemp(n) {
     el.waterTemp.textContent = n.toFixed(1);
+    el.waterTempMarker.style.left = pct(n, 0, 40) + "%";
+
+    if (n < 18) {
+        el.waterTempNote.textContent = "Too cold for root growth";
+        el.waterTempNote.dataset.state = "bad";
+    } else if (n <= 24) {
+        el.waterTempNote.textContent = "Ideal for roots";
+        el.waterTempNote.dataset.state = "good";
+    } else {
+        el.waterTempNote.textContent = "Too warm (low oxygen)";
+        el.waterTempNote.dataset.state = "bad";
+    }
 }
 const numeric = {
     temp: showTemp,
     humidity: showHumidity,
     ph: showPh,
     battery: showBattery,
+    battery_v: showBatteryV,
     water_temp: showWaterTemp,
     water: showWater
 };
@@ -165,6 +212,7 @@ client.on("connect", () => {
         PREFIX + "/humidity",
         PREFIX + "/ph",
         PREFIX + "/battery",
+        PREFIX + "/battery_v",
         PREFIX + "/water",
         PREFIX + "/pump_state",
         PREFIX + "/mode_state",
@@ -238,20 +286,26 @@ modeSelect.addEventListener("change", () => {
 // ====================================================================
 
 const latest = {};
-const FIELDS = ["temp", "humidity", "ph", "ec", "tds", "water", "battery"];
+const FIELDS = ["temp", "water_temp", "humidity", "ph", "ec", "tds", "water", "battery", "battery_v"];
 
 client.on("connect", () => {
     client.subscribe([
         PREFIX + "/ec",
         PREFIX + "/tds",
         PREFIX + "/alerts",
-        PREFIX + "/cal_state"
+        PREFIX + "/cal_state",
+        PREFIX + "/node_id"
     ]);
 });
 
 client.on("message", (topic, message) => {
     const key = topic.slice(PREFIX.length + 1);
     const value = message.toString().trim();
+
+    if (key === "node_id") {
+        activeNodeId = value || null;
+        return;
+    }
 
     if (key === "alerts") {
         renderAlerts(value);
@@ -266,8 +320,8 @@ client.on("message", (topic, message) => {
     const n = Number(value);
     if (!value || !Number.isFinite(n)) return;
 
-    if (key === "ec") showEc(n);
-    else if (key === "tds") showTds(n);
+    if (key === "ec") { showEc(n); markFresh(); }
+    else if (key === "tds") { showTds(n); markFresh(); }
 
     if (FIELDS.includes(key)) latest[key] = n;
 });
@@ -304,7 +358,8 @@ function renderAlerts(json) {
     list.forEach((a) => {
         const d = document.createElement("div");
         d.className = "alert";
-        d.dataset.level = a.level;
+        const lvl = (a.level === "critical" || a.level === "bad") ? "bad" : "warn";
+        d.dataset.level = lvl;
         d.textContent = a.msg;
         box.appendChild(d);
     });
@@ -334,12 +389,13 @@ const HISTORY_EVERY_S = 30;
 const HISTORY_MAX = 2880; // 24 h at one point every 30 s
 
 const METRICS = {
-    ph:       { band: [5.5, 6.5], dec: 2 },
-    ec:       { band: [1.2, 2.4], dec: 2 },
-    temp:     { band: null,       dec: 1 },
-    humidity: { band: null,       dec: 0 },
-    water:    { band: [WATER_LOW, WATER_OK], dec: 0 },
-    battery:  { band: [20, 100],  dec: 0 }
+    ph:         { band: [5.5, 6.5], dec: 2, unit: "" },
+    ec:         { band: [1.2, 2.4], dec: 2, unit: " mS/cm" },
+    temp:       { band: null,       dec: 1, unit: " °C" },
+    water_temp: { band: [18, 24],   dec: 1, unit: " °C" },
+    humidity:   { band: null,       dec: 0, unit: "%" },
+    water:      { band: [WATER_LOW, WATER_OK], dec: 0, unit: "%" },
+    battery:    { band: [20, 100],  dec: 0, unit: "%" }
 };
 
 let history = [];
@@ -376,11 +432,18 @@ function drawChart() {
             "Not enough data yet. One point is saved every " + HISTORY_EVERY_S + " s while the ESP32 is live.";
         return;
     }
-    $("chartNote").textContent = pts.length + " points";
+    const vals = pts.map((p) => p[key]);
+    const minVal = Math.min(...vals);
+    const maxVal = Math.max(...vals);
+    const avgVal = vals.reduce((acc, v) => acc + v, 0) / vals.length;
+    $("chartNote").textContent =
+        pts.length + " points · min " + minVal.toFixed(metric.dec) + metric.unit +
+        " · avg " + avgVal.toFixed(metric.dec) + metric.unit +
+        " · max " + maxVal.toFixed(metric.dec) + metric.unit;
 
-    const W = 600, H = 220, L = 44, R = 12, T = 12, B = 26;
-    let lo = Math.min(...pts.map((p) => p[key]));
-    let hi = Math.max(...pts.map((p) => p[key]));
+    const W = 600, H = 220, L = 44, R = 14, T = 12, B = 26;
+    let lo = minVal;
+    let hi = maxVal;
     if (metric.band) {
         lo = Math.min(lo, metric.band[0]);
         hi = Math.max(hi, metric.band[1]);
@@ -406,7 +469,15 @@ function drawChart() {
     const clock = new Date(from).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     s += `<text class="c-label" x="${L}" y="${H - 6}">${clock}</text>`;
     s += `<text class="c-label" x="${W - R}" y="${H - 6}" text-anchor="end">now</text>`;
-    s += `<polyline class="c-line" points="${pts.map((p) => x(p.t).toFixed(1) + "," + y(p[key]).toFixed(1)).join(" ")}"/>`;
+    const polyPts = pts.map((p) => x(p.t).toFixed(1) + "," + y(p[key]).toFixed(1)).join(" ");
+    const firstX = x(pts[0].t).toFixed(1);
+    const lastPt = pts[pts.length - 1];
+    const lastX = x(lastPt.t).toFixed(1);
+    const lastY = y(lastPt[key]).toFixed(1);
+    const baseY = (H - B).toFixed(1);
+    s += `<polygon class="c-area" points="${firstX},${baseY} ${polyPts} ${lastX},${baseY}"/>`;
+    s += `<polyline class="c-line" points="${polyPts}"/>`;
+    s += `<circle class="c-dot" cx="${lastX}" cy="${lastY}" r="4"/>`;
     svg.innerHTML = s;
 }
 
